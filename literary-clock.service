@@ -1,0 +1,19 @@
+# systemd service for the literary clock with a dial.
+# Install:
+#   sudo cp literary-clock.service /etc/systemd/system/
+#   sudo systemctl enable --now literary-clock
+# and remove the cron job, since this service refreshes every minute itself.
+[Unit]
+Description=Literary clock (e-paper) with rotary dial
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/literary-clock
+ExecStart=/bin/bash -c '. ./env.sh && exec python3 ./literary_clock.py --watch'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -10,3 +10,5 @@ credentials*
 *.json
 *.bin
 test.svg
+# Quote collections are data, not caches
+!weather_quotes/*.json
