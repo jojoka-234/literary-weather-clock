@@ -14,6 +14,7 @@ if os.path.exists(libdir):
 
 from waveshare_epd import epd7in5_V2 as epd7in5
 from weather_providers import openweathermap
+import weather_quote
 
 def format_weather_description(weather_description):
     if len(weather_description) < 20:
@@ -63,7 +64,21 @@ def main():
 
 	quotes_path = 'images/metadata/quote_%s_*_credits.png' % hour_minute
 	quotes = glob(quotes_path)
-	if len(quotes) == 0:
+
+	# LITCLOCK_MODE: "time" (default) shows the quote for the current minute,
+	# "weather" always shows a quote matching the weather,
+	# "mixed" shows a weather quote when there is no quote for the current minute.
+	mode = os.getenv("LITCLOCK_MODE", "time").lower()
+	weather_text = None
+	if mode == "weather" or (mode == "mixed" and len(quotes) == 0):
+		try:
+			weather_text = weather_quote.get_quote_for_weather(weather, now, "imperial")
+		except Exception as error:
+			print("weather quote failed: %s" % error)
+
+	if weather_text:
+		weather_quote.draw_quote(image, weather_text)
+	elif len(quotes) == 0:
 		now_time = now.strftime('%H:%M')
 		draw_time = ImageDraw.Draw(image)
 		time_font = ImageFont.truetype('Literata72pt-Regular.ttf', 144)

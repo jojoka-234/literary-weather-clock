@@ -95,5 +95,9 @@ class OpenWeatherMap(BaseWeatherProvider):
         weather["temperatureMax"] = weather_data["temp"]["max"]
         weather["icon"] = self.get_icon_from_openweathermap_weathercode(weather_data["weather"][0]["id"], self.is_daytime(self.location_lat, self.location_long))
         weather["description"] = weather_data["weather"][0]["description"].title()
+        # Used by weather_quote.py to pick a quote that matches the weather
+        weather["code"] = weather_data["weather"][0]["id"]
+        weather["temperatureDay"] = weather_data["temp"].get("day", weather_data["temp"]["max"])
+        weather["windSpeed"] = weather_data.get("wind_speed")
         logging.debug(weather)
         return weather

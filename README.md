@@ -20,6 +20,7 @@ I borrowed the weather source code from Mendhak's repo. Jake Krajewski's Medium 
 - [Pick a Weather provider](#pick-a-weather-provider)
   - [OpenWeatherMap](#openweathermap)
 - [Run it](#run-it)
+- [Weather quotes (German)](#weather-quotes-german)
 - [Troubleshooting](#troubleshooting)
 - [Waveshare documentation and sample code](#waveshare-documentation-and-sample-code)
 
@@ -133,3 +134,26 @@ This is the best place to start for troubleshooting - try to make sure the examp
 [Readme for the Python demo](https://github.com/waveshare/e-Paper/blob/master/RaspberryPi_JetsonNano/python/readme_jetson_EN.txt)
 
 
+
+
+## Weather quotes (German)
+
+Besides the time quotes, the clock can show a German literary quote that matches today's weather, for example fog on an autumn morning:
+
+![weather quote example](example_weather.png)
+
+Set the mode in `env.sh`:
+
+    # time (default): quote for the current minute
+    # weather: always a quote that matches the weather
+    # mixed: weather quote only when there is no quote for the current minute
+    export LITCLOCK_MODE=weather
+    export WEATHER_QUOTE_MINUTES=15
+
+`weather_quote.py` maps the OpenWeatherMap condition code, today's temperature and wind speed to a category (`rain`, `snow`, `fog`, `sun`, `clouds`, `storm`, `wind`, `frost`, `heat`) and picks a quote whose temperature band, time of day and season fit best. The quote stays on screen for `WEATHER_QUOTE_MINUTES` unless the weather category changes.
+
+The quotes are in [`weather_quotes/`](weather_quotes/README.md), all public domain with author and source:
+
+- `weather_quotes_starter.json`: 92 hand-picked excerpts from poems by Eichendorff, Mörike, Storm, Rilke, Heine, Trakl, Goethe and others (used by default).
+- `raw_novels_eltec.json`, `raw_poems_textgrid.json`: about 5,900 automatically extracted, unreviewed sentences from 100 German novels (1840–1920) and from poems. Use one with `WEATHER_QUOTES_FILE`.
+- `tools/extract_weather_quotes.py`: the script that extracts weather sentences from public-domain books (ELTeC, Project Gutenberg, plain text files).
