@@ -193,7 +193,7 @@ The switch's common pin goes to GND, each position lug to one GPIO pin. The pins
 | Position 6 (tomorrow) | GPIO 21 | 40 |
 | Common | GND | 39 |
 
-Different pins go in `env.sh` as `DIAL_PINS` (BCM numbers in the order of the positions).
+Different pins go in `env.sh` as `DIAL_PINS` (BCM numbers in the order of the positions). What each position shows is set by `DIAL_MODES` in the same order, so you can reorder positions or leave a mode out without rewiring, e.g. `DIAL_PINS=5,13,19,26,21` and `DIAL_MODES=clock,morning,noon,evening,tomorrow` for a 5-position dial without "now". A 12-position switch has spare contacts for more positions later.
 
 ### Run it with the dial
 

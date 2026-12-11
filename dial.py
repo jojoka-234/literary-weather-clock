@@ -15,9 +15,12 @@ header next to a GND pin and are not used by the Waveshare e-Paper HAT:
     6         tomorrow   21       40
     common    GND        -        39
 
-Override the pins with DIAL_PINS (comma separated BCM numbers in the order
-above, e.g. DIAL_PINS=5,6,13,19,26,21). Set DIAL_PINS= (empty) to run without
-a dial. LITCLOCK_DIAL=<mode> forces a mode, handy for testing without hardware.
+Override the pins with DIAL_PINS (comma separated BCM numbers, one per
+position, e.g. DIAL_PINS=5,6,13,19,26,21). Set DIAL_PINS= (empty) to run
+without a dial. DIAL_MODES says what each position shows, in the same order
+(default: clock,now,morning,noon,evening,tomorrow); reorder or drop modes
+there to change the dial without rewiring. LITCLOCK_DIAL=<mode> forces a
+mode, handy for testing without hardware.
 """
 import logging
 import os
@@ -28,11 +31,12 @@ DEFAULT_PINS = [5, 6, 13, 19, 26, 21]
 
 _gpio = None
 _pins = None
+_modes = None
 
 
 def _setup():
     """Set up the GPIO pins once. Returns False when there is no dial."""
-    global _gpio, _pins
+    global _gpio, _pins, _modes
     if _pins is not None:
         return bool(_pins)
     env = os.getenv("DIAL_PINS")
@@ -40,6 +44,13 @@ def _setup():
         _pins = []
         return False
     pins = [int(p) for p in env.split(",")] if env else DEFAULT_PINS
+    modes_env = os.getenv("DIAL_MODES")
+    modes = [m.strip() for m in modes_env.split(",")] if modes_env else MODES
+    unknown = [m for m in modes if m not in MODES]
+    if unknown:
+        raise ValueError("unknown DIAL_MODES %s, allowed: %s" % (unknown, ", ".join(MODES)))
+    if len(modes) != len(pins):
+        raise ValueError("DIAL_MODES has %d entries but DIAL_PINS %d" % (len(modes), len(pins)))
     try:
         import RPi.GPIO as GPIO
     except (ImportError, RuntimeError) as error:
@@ -50,7 +61,7 @@ def _setup():
     GPIO.setmode(GPIO.BCM)
     for pin in pins:
         GPIO.setup(pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
-    _gpio, _pins = GPIO, pins
+    _gpio, _pins, _modes = GPIO, pins, modes
     return True
 
 
@@ -64,7 +75,7 @@ def read_position():
         return forced if forced in MODES else None
     if not _setup():
         return None
-    active = [mode for mode, pin in zip(MODES, _pins) if _gpio.input(pin) == _gpio.LOW]
+    active = [mode for mode, pin in zip(_modes, _pins) if _gpio.input(pin) == _gpio.LOW]
     return active[0] if len(active) == 1 else None
 
 
