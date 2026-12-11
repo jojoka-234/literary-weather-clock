@@ -155,11 +155,12 @@ def pick_quote(quotes, category, temp_c, now=None, exclude_ids=(), rng=random):
     return rng.choice(quotes) if quotes else None
 
 
-def get_quote_for_weather(weather, now=None, units="imperial"):
+def get_quote_for_weather(weather, now=None, units="imperial", key="now"):
     """
     `weather` is the dict returned by a weather provider. Keeps the chosen
     quote for WEATHER_QUOTE_MINUTES (default 15) so the display does not
-    change every minute, unless the weather category changes.
+    change every minute, unless the weather category or the dial slot (`key`)
+    changes. `now` is the time the quote is for (the middle of a forecast slot).
     """
     now = now or datetime.now()
     temp = weather.get("temperatureDay", weather.get("temperatureMax"))
@@ -178,14 +179,15 @@ def get_quote_for_weather(weather, now=None, units="imperial"):
                 state = json.load(f)
         except (OSError, ValueError):
             state = {}
-    if state.get("category") == category and time.time() < state.get("until", 0) and state.get("quote"):
+    if (state.get("category") == category and state.get("key", "now") == key
+            and time.time() < state.get("until", 0) and state.get("quote")):
         return state["quote"]
 
     quotes = load_quotes()
     recent = state.get("recent", [])
     quote = pick_quote(quotes, category, temp_c, now, exclude_ids=set(recent))
     logging.info("weather quote: category=%s temp=%.1f°C -> %s", category, temp_c, quote and quote.get("id"))
-    state = {"category": category, "until": time.time() + hold, "quote": quote,
+    state = {"category": category, "key": key, "until": time.time() + hold, "quote": quote,
              "recent": ([quote["id"]] + recent)[:30] if quote else recent}
     try:
         with open(STATE_FILE, "w", encoding="utf-8") as f:
